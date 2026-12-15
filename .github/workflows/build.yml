@@ -13,8 +13,14 @@ jobs:
           npm install -g @capacitor/cli
           npm init -y
           npm install @capacitor/core @capacitor/ios
+          mkdir -p www
+          cp index.html www/index.html
+          ls -la www
           npx cap init "Farm Life" com.you.farmlife --web-dir=www
           npx cap add ios
+          mkdir -p www
+          cp index.html www/index.html
+          ls -la www
           npx cap sync ios
       - name: Build unsigned app
         run: |
