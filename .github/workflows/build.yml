@@ -10,9 +10,9 @@ jobs:
           node-version: 20
       - name: Install Capacitor
         run: |
-          npm install -g @capacitor/cli
+          npm install -g @capacitor/cli@6
           npm init -y
-          npm install @capacitor/core @capacitor/ios
+          npm install @capacitor/core@6 @capacitor/ios@6
           mkdir -p www
           cp index.html www/index.html
           ls -la www
