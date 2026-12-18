@@ -1,0 +1,53 @@
+workflows:
+  ios-ipa:
+    name: Farm Life iOS IPA
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+
+    environment:
+      # CHANGE THIS to the bundle ID on your Apple certificate/profile
+      ios_signing:
+        distribution_type: ad_hoc # use app_store for TestFlight/App Store
+        bundle_identifier: com.example.farmlife
+      vars:
+        APP_NAME: "Farm Life"
+        BUNDLE_ID: "com.example.farmlife"
+      xcode: latest
+      node: 20
+      cocoapods: default
+
+    scripts:
+      - name: Wrap HTML game with Capacitor
+        script: |
+          mkdir -p www
+          cp Farm_Life_v3.txt www/index.html
+
+          npm init -y
+          npm install @capacitor/core @capacitor/ios
+          npm install -D @capacitor/cli
+
+          npx cap init "$APP_NAME" "$BUNDLE_ID" --web-dir=www
+          npx cap add ios
+          npx cap sync ios
+
+      - name: Force landscape
+        script: |
+          PLIST="ios/App/App/Info.plist"
+          /usr/libexec/PlistBuddy -c "Delete :UISupportedInterfaceOrientations" "$PLIST" || true
+          /usr/libexec/PlistBuddy -c "Add :UISupportedInterfaceOrientations array" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :UISupportedInterfaceOrientations:0 string UIInterfaceOrientationLandscapeLeft" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :UISupportedInterfaceOrientations:1 string UIInterfaceOrientationLandscapeRight" "$PLIST"
+
+      - name: Set up code signing
+        script: |
+          xcode-project use-profiles
+
+      - name: Build IPA
+        script: |
+          xcode-project build-ipa \
+            --workspace "ios/App/App.xcworkspace" \
+            --scheme "App"
+
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
